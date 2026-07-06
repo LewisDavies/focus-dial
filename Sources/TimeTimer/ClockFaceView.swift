@@ -10,7 +10,10 @@ struct ClockFaceView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
+            // Inset a little so the bezel ring / antialiased edge isn't clipped
+            // by the window bounds.
+            let margin: CGFloat = 4
+            let side = min(geo.size.width, geo.size.height) - margin * 2
             let rect = CGRect(x: (geo.size.width - side) / 2,
                               y: (geo.size.height - side) / 2,
                               width: side, height: side)

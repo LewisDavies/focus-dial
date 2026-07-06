@@ -9,7 +9,7 @@ final class AppController {
 
     private var statusItem: NSStatusItem?
     private(set) var panel: FloatingPanel?
-    private let defaultSize = CGSize(width: 300, height: 300)
+    private let defaultSize = CGSize(width: 180, height: 180)
     private let alertPlayer: AlertPlaying = SilentAlertPlayer()
     private(set) var viewModel: TimerViewModel?
     private var moveStartOrigin: CGPoint?
