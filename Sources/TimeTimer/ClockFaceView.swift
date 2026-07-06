@@ -75,6 +75,26 @@ struct ClockFaceView: View {
             .onKeyPress(.space) { model.togglePause(); return .handled }
             .onKeyPress(.upArrow) { model.nudge(minutes: 1); return .handled }
             .onKeyPress(.downArrow) { model.nudge(minutes: -1); return .handled }
+            .contextMenu {
+                let s = model.currentSettingsSnapshot
+                Button(s.alwaysOnTop ? "✓ Always on Top" : "Always on Top") {
+                    model.onToggleAlwaysOnTop?()
+                }
+                Button(s.floatOverFullscreen ? "✓ Float over Fullscreen" : "Float over Fullscreen") {
+                    model.onToggleFloatOverFullscreen?()
+                }
+                Button(s.beepEnabled ? "✓ Beep When Done" : "Beep When Done") {
+                    model.onToggleBeep?()
+                }
+                Divider()
+                Menu("Window Size") {
+                    Button("Small") { model.onResize?(140) }
+                    Button("Medium") { model.onResize?(180) }
+                    Button("Large") { model.onResize?(260) }
+                }
+                Divider()
+                Button("Reset") { model.reset() }
+            }
         }
     }
 

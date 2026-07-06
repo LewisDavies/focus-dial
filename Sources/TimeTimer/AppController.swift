@@ -8,6 +8,7 @@ final class AppController {
     var settings: TimerSettings
 
     private var statusItem: NSStatusItem?
+    private var menuBuilder: MenuBuilder?
     private(set) var panel: FloatingPanel?
     private let defaultSize = CGSize(width: 180, height: 180)
     private let alertPlayer = BeepPlayer()
@@ -56,6 +57,10 @@ final class AppController {
             self?.persistSettings()
         }
         alertPlayer.onBeep = { [weak model] in model?.pulseBell() }
+        model.onToggleAlwaysOnTop = { [weak self] in self?.toggleAlwaysOnTop() }
+        model.onToggleFloatOverFullscreen = { [weak self] in self?.toggleFloatOverFullscreen() }
+        model.onToggleBeep = { [weak self] in self?.toggleBeep() }
+        model.onResize = { [weak self] side in self?.resizePanel(to: side) }
         self.viewModel = model
 
         let host = NSHostingView(rootView: ClockFaceView(model: model))
@@ -109,6 +114,60 @@ final class AppController {
         }
     }
 
+    // MARK: Actions (menus)
+
+    func toggleAlwaysOnTop() {
+        settings.alwaysOnTop.toggle()
+        applyAll()
+    }
+
+    func toggleFloatOverFullscreen() {
+        settings.floatOverFullscreen.toggle()
+        applyAll()
+    }
+
+    func toggleBeep() {
+        settings.beepEnabled.toggle()
+        applyAll()
+    }
+
+    func setBeepCount(_ n: Int) {
+        settings.beepCount = n
+        applyAll()
+    }
+
+    func resizePanel(to side: CGFloat) {
+        guard let panel else { return }
+        var frame = panel.frame
+        let delta = side - frame.size.width
+        frame.size = CGSize(width: side, height: side)
+        frame.origin.y -= delta // keep top-left stable
+        panel.setFrame(frame, display: true, animate: true)
+        captureFrame()
+        applyAll()
+    }
+
+    func toggleVisibility() {
+        guard let panel else { return }
+        if panel.isVisible { panel.orderOut(nil) }
+        else { panel.makeKeyAndOrderFront(nil) }
+    }
+
+    func resetTimer() { viewModel?.reset() }
+
+    func toggleLaunchAtLogin() {
+        // Real SMAppService registration is added in Task 12.
+        settings.launchAtLogin.toggle()
+        applyAll()
+    }
+
+    /// Persist settings, push them into the view model, and re-apply to the window.
+    private func applyAll() {
+        persistSettings()
+        viewModel?.updateSettings(settings)
+        applyWindowSettings()
+    }
+
     private func setUpStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
@@ -116,12 +175,9 @@ final class AppController {
             button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Time Timer")
             button.image?.isTemplate = true
         }
-        // Minimal placeholder menu; replaced with the full menu in Task 10.
-        let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "Quit Time Timer",
-                                action: #selector(NSApplication.terminate(_:)),
-                                keyEquivalent: "q"))
-        item.menu = menu
+        let builder = MenuBuilder(controller: self)
+        item.menu = builder.makeMenu()
+        menuBuilder = builder
         statusItem = item
     }
 }
