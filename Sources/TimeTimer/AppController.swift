@@ -22,6 +22,10 @@ final class AppController {
     func start() {
         setUpStatusItem()
         setUpPanel()
+        // Reconcile the login-item checkmark with the real system state.
+        settings.launchAtLogin = LoginItemManager.isEnabled
+        persistSettings()
+        viewModel?.updateSettings(settings)
     }
 
     func persistSettings() {
@@ -156,8 +160,10 @@ final class AppController {
     func resetTimer() { viewModel?.reset() }
 
     func toggleLaunchAtLogin() {
-        // Real SMAppService registration is added in Task 12.
-        settings.launchAtLogin.toggle()
+        let desired = !settings.launchAtLogin
+        LoginItemManager.setEnabled(desired)
+        // Reconcile with the actual system state (may differ if registration failed).
+        settings.launchAtLogin = LoginItemManager.isEnabled
         applyAll()
     }
 
