@@ -1,10 +1,11 @@
 import SwiftUI
-import TimeTimerCore
+import FocusDialCore
 
 struct ClockFaceView: View {
     @ObservedObject var model: TimerViewModel
     @FocusState private var focused: Bool
     @State private var isMovingWindow = false
+    @State private var flashOpacity: Double = 0
 
     private let wedgeColor = Color(red: 0.90, green: 0.16, blue: 0.16)
 
@@ -29,18 +30,18 @@ struct ClockFaceView: View {
                 Circle().stroke(Color.black.opacity(0.15), lineWidth: max(1, side * 0.01))
                     .frame(width: side, height: side).position(center)
 
-                if model.flash {
-                    Circle()
-                        .fill(Color.white.opacity(0.85))
-                        .frame(width: side, height: side)
-                        .position(center)
-                }
+                Circle()
+                    .fill(Color.white)
+                    .opacity(flashOpacity)
+                    .frame(width: side, height: side)
+                    .position(center)
+                    .allowsHitTesting(false)
 
                 if model.isAlerting {
                     Image(systemName: "bell.fill")
-                        .font(.system(size: side * 0.22, weight: .bold))
+                        .font(.system(size: side * 0.15, weight: .bold))
                         .foregroundStyle(.black)
-                        .scaleEffect(model.alertPulse ? 1.15 : 0.9)
+                        .symbolEffect(.bounce, value: model.pulseCount)
                         .position(center)
                         .onTapGesture { model.silenceAlert() }
                         .accessibilityLabel("Silence alarm")
@@ -55,7 +56,6 @@ struct ClockFaceView: View {
                             model.move()
                             return
                         }
-                        if model.isAlerting { return }
                         model.beginDrag()
                         let f = ClockGeometry.fraction(from: center, to: value.location)
                         model.updateDrag(fraction: f)
@@ -76,6 +76,10 @@ struct ClockFaceView: View {
             .onKeyPress(.space) { model.togglePause(); return .handled }
             .onKeyPress(.upArrow) { model.nudge(minutes: 1); return .handled }
             .onKeyPress(.downArrow) { model.nudge(minutes: -1); return .handled }
+            .onChange(of: model.flashTick) { _, _ in
+                flashOpacity = 0.7
+                withAnimation(.easeOut(duration: 0.3)) { flashOpacity = 0 }
+            }
             .contextMenu {
                 let s = model.currentSettingsSnapshot
                 Button(s.alwaysOnTop ? "✓ Always on Top" : "Always on Top") {

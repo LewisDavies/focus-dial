@@ -1,5 +1,5 @@
 import XCTest
-@testable import TimeTimerCore
+@testable import FocusDialCore
 
 final class ScaffoldTests: XCTestCase {
     func testCoreVersionIsNonEmpty() {

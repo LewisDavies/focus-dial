@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/build/TimeTimer.app"
-BIN_NAME="TimeTimer"
+APP="$ROOT/build/FocusDial.app"
+BIN_NAME="FocusDial"
 
 echo "==> Building release binary"
 swift build -c release --package-path "$ROOT"

@@ -34,7 +34,7 @@ final class MenuBuilder: NSObject, NSMenuDelegate {
         add(menu, "Beep When Done", #selector(toggleBeep), on: s.beepEnabled)
         let countItem = NSMenuItem(title: "Beep Count", action: nil, keyEquivalent: "")
         let countMenu = NSMenu()
-        for n in [3, 5, 7, 10] {
+        for n in [1, 3, 5, 7, 10] {
             let it = NSMenuItem(title: "\(n)", action: #selector(setBeepCount(_:)), keyEquivalent: "")
             it.target = self
             it.tag = n
@@ -43,6 +43,18 @@ final class MenuBuilder: NSObject, NSMenuDelegate {
         }
         countItem.submenu = countMenu
         menu.addItem(countItem)
+
+        let soundItem = NSMenuItem(title: "Sound", action: nil, keyEquivalent: "")
+        let soundMenu = NSMenu()
+        for name in SystemSoundPlayer.available {
+            let it = NSMenuItem(title: name, action: #selector(setSound(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = name
+            it.state = (s.alertSound == name) ? .on : .off
+            soundMenu.addItem(it)
+        }
+        soundItem.submenu = soundMenu
+        menu.addItem(soundItem)
         menu.addItem(.separator())
 
         let sizeItem = NSMenuItem(title: "Window Size", action: nil, keyEquivalent: "")
@@ -60,7 +72,7 @@ final class MenuBuilder: NSObject, NSMenuDelegate {
         add(menu, "Launch at Login", #selector(toggleLogin), on: s.launchAtLogin)
         add(menu, "Reset Timer", #selector(resetTimer))
         menu.addItem(.separator())
-        add(menu, "Quit Time Timer", #selector(quit), key: "q")
+        add(menu, "Quit Focus Dial", #selector(quit), key: "q")
     }
 
     @discardableResult
@@ -78,6 +90,9 @@ final class MenuBuilder: NSObject, NSMenuDelegate {
     @objc private func toggleFloat() { controller?.toggleFloatOverFullscreen() }
     @objc private func toggleBeep() { controller?.toggleBeep() }
     @objc private func setBeepCount(_ sender: NSMenuItem) { controller?.setBeepCount(sender.tag) }
+    @objc private func setSound(_ sender: NSMenuItem) {
+        if let name = sender.representedObject as? String { controller?.setAlertSound(name) }
+    }
     @objc private func resize(_ sender: NSMenuItem) {
         if let side = sender.representedObject as? Double { controller?.resizePanel(to: side) }
     }

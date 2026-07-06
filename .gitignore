@@ -2,4 +2,4 @@
 .build/
 *.xcodeproj
 build/
-TimeTimer.app/
+FocusDial.app/

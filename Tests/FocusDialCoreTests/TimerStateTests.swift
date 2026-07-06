@@ -1,5 +1,5 @@
 import XCTest
-@testable import TimeTimerCore
+@testable import FocusDialCore
 
 final class TimerStateTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 1_000_000)

@@ -1,5 +1,5 @@
 import XCTest
-@testable import TimeTimerCore
+@testable import FocusDialCore
 
 final class SettingsStoreTests: XCTestCase {
     private var suiteName: String!
@@ -7,7 +7,7 @@ final class SettingsStoreTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        suiteName = "test.timetimer.\(UUID().uuidString)"
+        suiteName = "test.focusdial.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
     }
 
@@ -21,10 +21,26 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertTrue(s.alwaysOnTop)
         XCTAssertTrue(s.floatOverFullscreen)
         XCTAssertTrue(s.beepEnabled)
-        XCTAssertEqual(s.beepCount, 5)
+        XCTAssertEqual(s.beepCount, 3)
         XCTAssertFalse(s.launchAtLogin)
         XCTAssertEqual(s.lastDuration, 25 * 60)
         XCTAssertNil(s.windowFrame)
+    }
+
+    func testDefaultAlertSoundIsPing() {
+        XCTAssertEqual(TimerSettings().alertSound, "Ping")
+    }
+
+    func testLenientDecodeKeepsOtherSettingsWhenFieldMissing() throws {
+        // Simulate settings saved by an older build that had no `alertSound` key.
+        let json = """
+        {"alwaysOnTop":true,"floatOverFullscreen":true,"beepEnabled":false,\
+        "beepCount":7,"launchAtLogin":false,"lastDuration":1500}
+        """
+        let decoded = try JSONDecoder().decode(TimerSettings.self, from: Data(json.utf8))
+        XCTAssertEqual(decoded.alertSound, "Ping")   // new field falls back to default
+        XCTAssertEqual(decoded.beepCount, 7)          // existing settings preserved
+        XCTAssertFalse(decoded.beepEnabled)
     }
 
     func testLoadWithoutSavedDataReturnsDefaults() {

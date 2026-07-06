@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "TimeTimer",
+    name: "FocusDial",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "TimeTimerCore"),
+        .target(name: "FocusDialCore"),
         .executableTarget(
-            name: "TimeTimer",
-            dependencies: ["TimeTimerCore"]
+            name: "FocusDial",
+            dependencies: ["FocusDialCore"]
         ),
         .testTarget(
-            name: "TimeTimerCoreTests",
-            dependencies: ["TimeTimerCore"]
+            name: "FocusDialCoreTests",
+            dependencies: ["FocusDialCore"]
         ),
     ]
 )

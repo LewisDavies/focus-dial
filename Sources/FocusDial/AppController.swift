@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import TimeTimerCore
+import FocusDialCore
 
 @MainActor
 final class AppController {
@@ -11,7 +11,7 @@ final class AppController {
     private var menuBuilder: MenuBuilder?
     private(set) var panel: FloatingPanel?
     private let defaultSize = CGSize(width: 180, height: 180)
-    private let alertPlayer = BeepPlayer()
+    private let alertPlayer = SystemSoundPlayer()
     private(set) var viewModel: TimerViewModel?
     private var moveStartOrigin: CGPoint?
     private var moveMouseStart: CGPoint?
@@ -71,6 +71,7 @@ final class AppController {
             self?.persistSettings()
         }
         alertPlayer.onBeep = { [weak model] in model?.pulseBell() }
+        alertPlayer.soundName = settings.alertSound
         model.onToggleAlwaysOnTop = { [weak self] in self?.toggleAlwaysOnTop() }
         model.onToggleFloatOverFullscreen = { [weak self] in self?.toggleFloatOverFullscreen() }
         model.onToggleBeep = { [weak self] in self?.toggleBeep() }
@@ -161,6 +162,13 @@ final class AppController {
 
     func resetTimer() { viewModel?.reset() }
 
+    func setAlertSound(_ name: String) {
+        settings.alertSound = name
+        alertPlayer.soundName = name
+        applyAll()
+        NSSound(named: name)?.play() // preview
+    }
+
     func toggleLaunchAtLogin() {
         let desired = !settings.launchAtLogin
         LoginItemManager.setEnabled(desired)
@@ -180,7 +188,7 @@ final class AppController {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
             // SF Symbol; falls back to a template circle if unavailable.
-            button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Time Timer")
+            button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Focus Dial")
             button.image?.isTemplate = true
         }
         let builder = MenuBuilder(controller: self)

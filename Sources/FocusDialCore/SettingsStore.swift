@@ -2,8 +2,8 @@ import Foundation
 
 public final class SettingsStore {
     private let defaults: UserDefaults
-    private let settingsKey = "timeTimer.settings"
-    private let endDateKey = "timeTimer.runningEndDate"
+    private let settingsKey = "focusDial.settings"
+    private let endDateKey = "focusDial.runningEndDate"
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

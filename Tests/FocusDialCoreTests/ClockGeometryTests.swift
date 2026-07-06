@@ -1,6 +1,6 @@
 import XCTest
 import CoreGraphics
-@testable import TimeTimerCore
+@testable import FocusDialCore
 
 final class ClockGeometryTests: XCTestCase {
     let center = CGPoint(x: 100, y: 100)

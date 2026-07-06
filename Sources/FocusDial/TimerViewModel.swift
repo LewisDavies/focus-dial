@@ -1,14 +1,17 @@
 import SwiftUI
 import Combine
-import TimeTimerCore
+import FocusDialCore
 
 @MainActor
 final class TimerViewModel: ObservableObject {
     @Published private(set) var fraction: Double = 0
     @Published private(set) var remaining: TimeInterval = 0
     @Published private(set) var isAlerting: Bool = false
-    @Published var alertPulse: Bool = false
-    @Published var flash: Bool = false
+    /// Incremented once per beep; drives the bell's bounce animation.
+    @Published private(set) var pulseCount: Int = 0
+    /// Incremented each time the face should flash (per beep, or once when
+    /// sound is off); the view animates a fade-out on change.
+    @Published private(set) var flashTick: Int = 0
 
     /// Called whenever settings mutate so the controller can persist + apply them.
     var onSettingsChanged: ((TimerSettings) -> Void)?
@@ -57,10 +60,11 @@ final class TimerViewModel: ObservableObject {
         let now = Date()
         if state.tick(now: now) { // edge into done
             store.saveRunningEndDate(nil)
-            triggerFlash()
             if settings.beepEnabled {
                 isAlerting = true
-                alert.play(count: settings.beepCount)
+                alert.play(count: settings.beepCount) // each beep -> pulseBell()
+            } else {
+                flashTick += 1 // still flash once when sound is off
             }
         }
         refresh(now: now)
@@ -71,16 +75,11 @@ final class TimerViewModel: ObservableObject {
         remaining = state.remaining(at: now)
     }
 
-    private func triggerFlash() {
-        flash = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            self?.flash = false
-        }
-    }
-
-    /// Called by the controller wiring the BeepPlayer's onBeep to pulse the bell.
+    /// Called (once per beep) by the controller wiring the player's onBeep.
+    /// Bounces the bell and flashes the face in sync with the sound.
     func pulseBell() {
-        alertPulse.toggle()
+        pulseCount += 1
+        flashTick += 1
     }
 
     // MARK: Drag-to-set
@@ -89,9 +88,14 @@ final class TimerViewModel: ObservableObject {
 
     /// `fraction` comes from `ClockGeometry.fraction(from:to:)` (CCW from top).
     func updateDrag(fraction: Double) {
+        // Setting a new timer silences an in-progress alarm — no need to click
+        // the bell first.
+        if isAlerting {
+            alert.stop()
+            isAlerting = false
+        }
         let d = ClockGeometry.duration(forFraction: fraction, faceSpan: faceSpan)
         state.set(duration: d, now: Date())
-        isAlerting = false
         refresh(now: Date())
     }
 

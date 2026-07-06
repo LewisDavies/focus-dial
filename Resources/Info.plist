@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>TimeTimer</string>
+    <string>FocusDial</string>
     <key>CFBundleDisplayName</key>
-    <string>Time Timer</string>
+    <string>Focus Dial</string>
     <key>CFBundleIdentifier</key>
-    <string>com.lewisdavies.timetimer</string>
+    <string>com.lewisdavies.focusdial</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>CFBundleShortVersionString</key>
@@ -15,7 +15,7 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>TimeTimer</string>
+    <string>FocusDial</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
