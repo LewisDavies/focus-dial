@@ -14,6 +14,7 @@ final class AppController {
     private let alertPlayer = BeepPlayer()
     private(set) var viewModel: TimerViewModel?
     private var moveStartOrigin: CGPoint?
+    private var hotKey: GlobalHotKey?
 
     init() {
         settings = store.load()
@@ -26,6 +27,8 @@ final class AppController {
         settings.launchAtLogin = LoginItemManager.isEnabled
         persistSettings()
         viewModel?.updateSettings(settings)
+
+        hotKey = GlobalHotKey { [weak self] in self?.toggleVisibility() }
     }
 
     func persistSettings() {
