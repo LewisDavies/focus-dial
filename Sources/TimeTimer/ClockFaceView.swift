@@ -12,7 +12,7 @@ struct ClockFaceView: View {
         GeometryReader { geo in
             // Inset a little so the bezel ring / antialiased edge isn't clipped
             // by the window bounds.
-            let margin: CGFloat = 4
+            let margin: CGFloat = 8
             let side = min(geo.size.width, geo.size.height) - margin * 2
             let rect = CGRect(x: (geo.size.width - side) / 2,
                               y: (geo.size.height - side) / 2,
@@ -71,6 +71,7 @@ struct ClockFaceView: View {
             )
             .focusable()
             .focused($focused)
+            .focusEffectDisabled()
             .onAppear { focused = true }
             .onKeyPress(.space) { model.togglePause(); return .handled }
             .onKeyPress(.upArrow) { model.nudge(minutes: 1); return .handled }

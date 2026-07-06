@@ -72,19 +72,11 @@ final class AppController {
 
         let host = NSHostingView(rootView: ClockFaceView(model: model))
         host.frame = NSRect(origin: .zero, size: rect.size)
+        host.autoresizingMask = [.width, .height] // track window resizes
         panel.contentView = host
 
         applyWindowSettings()
         panel.makeKeyAndOrderFront(nil)
-
-        NotificationCenter.default.addObserver(
-            forName: NSWindow.didMoveNotification, object: panel, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.captureFrame()
-                self?.persistSettings()
-            }
-        }
     }
 
     private func captureFrame() {
