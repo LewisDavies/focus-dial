@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import TimeTimerCore
 
 @MainActor
@@ -9,6 +10,9 @@ final class AppController {
     private var statusItem: NSStatusItem?
     private(set) var panel: FloatingPanel?
     private let defaultSize = CGSize(width: 300, height: 300)
+    private let alertPlayer: AlertPlaying = SilentAlertPlayer()
+    private(set) var viewModel: TimerViewModel?
+    private var moveStartOrigin: CGPoint?
 
     init() {
         settings = store.load()
@@ -28,16 +32,53 @@ final class AppController {
         let rect = NSRect(origin: origin, size: currentSize())
         let panel = FloatingPanel(contentRect: rect)
 
-        // Placeholder content; replaced by the SwiftUI face in Task 8.
-        let placeholder = NSView(frame: NSRect(origin: .zero, size: rect.size))
-        placeholder.wantsLayer = true
-        placeholder.layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(0.4).cgColor
-        placeholder.layer?.cornerRadius = rect.size.width / 2
-        panel.contentView = placeholder
-
         self.panel = panel
+
+        let model = TimerViewModel(store: store, settings: settings, alert: alertPlayer)
+        model.onSettingsChanged = { [weak self] new in
+            guard let self else { return }
+            self.settings = new
+            self.persistSettings()
+            self.applyWindowSettings()
+        }
+        model.onBeginMove = { [weak self] in
+            self?.moveStartOrigin = self?.panel?.frame.origin
+        }
+        model.onMove = { [weak self] translation in
+            guard let self, let panel = self.panel, let start = self.moveStartOrigin else { return }
+            // SwiftUI translation is y-down; AppKit origin is bottom-left.
+            panel.setFrameOrigin(CGPoint(x: start.x + translation.width,
+                                         y: start.y - translation.height))
+        }
+        model.onEndMove = { [weak self] in
+            self?.moveStartOrigin = nil
+            self?.captureFrame()
+            self?.persistSettings()
+        }
+        self.viewModel = model
+
+        let host = NSHostingView(rootView: ClockFaceView(model: model))
+        host.frame = NSRect(origin: .zero, size: rect.size)
+        panel.contentView = host
+
         applyWindowSettings()
         panel.makeKeyAndOrderFront(nil)
+
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.didMoveNotification, object: panel, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.captureFrame()
+                self?.persistSettings()
+            }
+        }
+    }
+
+    private func captureFrame() {
+        guard let panel else { return }
+        let f = panel.frame
+        settings.windowFrame = FrameRect(x: f.origin.x, y: f.origin.y,
+                                         width: f.size.width, height: f.size.height)
     }
 
     private func currentSize() -> CGSize {
