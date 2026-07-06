@@ -10,7 +10,7 @@ final class AppController {
     private var statusItem: NSStatusItem?
     private(set) var panel: FloatingPanel?
     private let defaultSize = CGSize(width: 180, height: 180)
-    private let alertPlayer: AlertPlaying = SilentAlertPlayer()
+    private let alertPlayer = BeepPlayer()
     private(set) var viewModel: TimerViewModel?
     private var moveStartOrigin: CGPoint?
 
@@ -55,6 +55,7 @@ final class AppController {
             self?.captureFrame()
             self?.persistSettings()
         }
+        alertPlayer.onBeep = { [weak model] in model?.pulseBell() }
         self.viewModel = model
 
         let host = NSHostingView(rootView: ClockFaceView(model: model))
