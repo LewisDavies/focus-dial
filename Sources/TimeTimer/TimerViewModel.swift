@@ -15,7 +15,7 @@ final class TimerViewModel: ObservableObject {
 
     // Window-move hooks (⌘-drag), wired by the controller.
     var onBeginMove: (() -> Void)?
-    var onMove: ((CGSize) -> Void)?
+    var onMove: (() -> Void)?
     var onEndMove: (() -> Void)?
 
     // Settings-toggle hooks, wired by the controller (used by the context menu).
@@ -106,7 +106,7 @@ final class TimerViewModel: ObservableObject {
     // MARK: Window move (⌘-drag)
 
     func beginMove() { onBeginMove?() }
-    func move(translation: CGSize) { onMove?(translation) }
+    func move() { onMove?() }
     func endMove() { onEndMove?() }
 
     // MARK: Controls

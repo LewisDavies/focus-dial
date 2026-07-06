@@ -14,6 +14,7 @@ final class AppController {
     private let alertPlayer = BeepPlayer()
     private(set) var viewModel: TimerViewModel?
     private var moveStartOrigin: CGPoint?
+    private var moveMouseStart: CGPoint?
     private var hotKey: GlobalHotKey?
 
     init() {
@@ -51,12 +52,18 @@ final class AppController {
         }
         model.onBeginMove = { [weak self] in
             self?.moveStartOrigin = self?.panel?.frame.origin
+            self?.moveMouseStart = NSEvent.mouseLocation
         }
-        model.onMove = { [weak self] translation in
-            guard let self, let panel = self.panel, let start = self.moveStartOrigin else { return }
-            // SwiftUI translation is y-down; AppKit origin is bottom-left.
-            panel.setFrameOrigin(CGPoint(x: start.x + translation.width,
-                                         y: start.y - translation.height))
+        model.onMove = { [weak self] in
+            guard let self, let panel = self.panel,
+                  let startOrigin = self.moveStartOrigin,
+                  let startMouse = self.moveMouseStart else { return }
+            // Screen-space mouse deltas: NSEvent.mouseLocation and window origin
+            // share the same (bottom-left, y-up) space, so add the delta directly.
+            let mouse = NSEvent.mouseLocation
+            let newOrigin = CGPoint(x: startOrigin.x + (mouse.x - startMouse.x),
+                                    y: startOrigin.y + (mouse.y - startMouse.y))
+            panel.setFrameOrigin(newOrigin)
         }
         model.onEndMove = { [weak self] in
             self?.moveStartOrigin = nil

@@ -52,7 +52,7 @@ struct ClockFaceView: View {
                     .onChanged { value in
                         if NSEvent.modifierFlags.contains(.command) {
                             if !isMovingWindow { isMovingWindow = true; model.beginMove() }
-                            model.move(translation: value.translation)
+                            model.move()
                             return
                         }
                         if model.isAlerting { return }
