@@ -4,10 +4,13 @@ A personal, always-on-top visual countdown timer inspired by the physical
 [Time Timer](https://www.timetimer.com/): a red disk that shrinks as time
 elapses. Menu-bar utility, no Dock icon.
 
-## Build
+## Build & install
 
-    ./Scripts/build-app.sh
-    cp -R build/FocusDial.app /Applications/
+    ./Scripts/install.sh        # build, copy to /Applications, remove the build copy
+
+Or just build the bundle without installing:
+
+    ./Scripts/build-app.sh      # produces build/FocusDial.app
 
 Requires Xcode command-line tools and macOS 14+.
 
