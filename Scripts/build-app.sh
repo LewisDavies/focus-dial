@@ -15,6 +15,7 @@ mkdir -p "$APP/Contents/MacOS"
 mkdir -p "$APP/Contents/Resources"
 cp "$BIN_PATH" "$APP/Contents/MacOS/$BIN_NAME"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
+cp "$ROOT/Resources/FocusDial.icns" "$APP/Contents/Resources/FocusDial.icns"
 
 echo "==> Ad-hoc code signing"
 codesign --force --deep --sign - "$APP"
