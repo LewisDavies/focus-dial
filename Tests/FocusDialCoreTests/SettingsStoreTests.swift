@@ -31,14 +31,19 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(TimerSettings().alertSound, "Ping")
     }
 
+    func testDefaultLabelIsEmpty() {
+        XCTAssertEqual(TimerSettings().label, "")
+    }
+
     func testLenientDecodeKeepsOtherSettingsWhenFieldMissing() throws {
-        // Simulate settings saved by an older build that had no `alertSound` key.
+        // Simulate settings saved by an older build that lacked newer keys.
         let json = """
         {"alwaysOnTop":true,"floatOverFullscreen":true,"beepEnabled":false,\
         "beepCount":7,"launchAtLogin":false,"lastDuration":1500}
         """
         let decoded = try JSONDecoder().decode(TimerSettings.self, from: Data(json.utf8))
         XCTAssertEqual(decoded.alertSound, "Ping")   // new field falls back to default
+        XCTAssertEqual(decoded.label, "")             // new field falls back to default
         XCTAssertEqual(decoded.beepCount, 7)          // existing settings preserved
         XCTAssertFalse(decoded.beepEnabled)
     }

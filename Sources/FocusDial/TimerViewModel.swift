@@ -12,6 +12,12 @@ final class TimerViewModel: ObservableObject {
     /// Incremented each time the face should flash (per beep, or once when
     /// sound is off); the view animates a fade-out on change.
     @Published private(set) var flashTick: Int = 0
+    /// The current timer's label. Bound to the caption field for live editing,
+    /// persisted on commit.
+    @Published var label: String
+    /// Bumped by the controller (e.g. the window lost focus) to ask the view to
+    /// end label editing.
+    @Published private(set) var endEditingTick: Int = 0
 
     /// Called whenever settings mutate so the controller can persist + apply them.
     var onSettingsChanged: ((TimerSettings) -> Void)?
@@ -26,6 +32,11 @@ final class TimerViewModel: ObservableObject {
     var onToggleFloatOverFullscreen: (() -> Void)?
     var onToggleBeep: (() -> Void)?
     var onResize: ((CGFloat) -> Void)?
+    /// Called when the caption should show/hide, so the controller resizes the window.
+    var onWantsCaption: ((Bool) -> Void)?
+    /// Called when label editing begins, so the controller makes the window key
+    /// (a non-activating panel otherwise may not take keyboard input).
+    var onBeginEdit: (() -> Void)?
 
     private var state: TimerState
     private var settings: TimerSettings
@@ -40,6 +51,7 @@ final class TimerViewModel: ObservableObject {
         self.settings = settings
         self.alert = alert
         self.faceSpan = faceSpan
+        self.label = settings.label
         self.state = TimerState(faceSpan: faceSpan,
                                 phase: store.restorePhase(faceSpan: faceSpan, now: Date()))
         refresh(now: Date())
@@ -153,7 +165,22 @@ final class TimerViewModel: ObservableObject {
     }
 
     /// Keep the settings the view model holds in sync when the controller mutates them.
-    func updateSettings(_ new: TimerSettings) { settings = new }
+    func updateSettings(_ new: TimerSettings) {
+        settings = new
+        if label != new.label { label = new.label }
+    }
+
+    /// Trim and persist the label. Called by the view when editing ends.
+    func commitLabel() {
+        let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed != label { label = trimmed }
+        guard settings.label != trimmed else { return }
+        settings.label = trimmed
+        onSettingsChanged?(settings)
+    }
+
+    /// Ask the view to end label editing (e.g. after the window resigns key).
+    func endEditing() { endEditingTick += 1 }
 
     private func persistRunning() {
         switch state.phase {

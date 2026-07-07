@@ -20,6 +20,7 @@ public struct TimerSettings: Codable, Equatable {
     public var lastDuration: TimeInterval
     public var windowFrame: FrameRect?
     public var alertSound: String
+    public var label: String
 
     public init(alwaysOnTop: Bool = true,
                 floatOverFullscreen: Bool = true,
@@ -28,7 +29,8 @@ public struct TimerSettings: Codable, Equatable {
                 launchAtLogin: Bool = false,
                 lastDuration: TimeInterval = 25 * 60,
                 windowFrame: FrameRect? = nil,
-                alertSound: String = "Ping") {
+                alertSound: String = "Ping",
+                label: String = "") {
         self.alwaysOnTop = alwaysOnTop
         self.floatOverFullscreen = floatOverFullscreen
         self.beepEnabled = beepEnabled
@@ -37,6 +39,7 @@ public struct TimerSettings: Codable, Equatable {
         self.lastDuration = lastDuration
         self.windowFrame = windowFrame
         self.alertSound = alertSound
+        self.label = label
     }
 
     /// Lenient decoding: every field falls back to its default when absent, so
@@ -52,5 +55,6 @@ public struct TimerSettings: Codable, Equatable {
         lastDuration        = try c.decodeIfPresent(TimeInterval.self, forKey: .lastDuration) ?? d.lastDuration
         windowFrame         = try c.decodeIfPresent(FrameRect.self, forKey: .windowFrame) ?? d.windowFrame
         alertSound          = try c.decodeIfPresent(String.self, forKey: .alertSound) ?? d.alertSound
+        label               = try c.decodeIfPresent(String.self, forKey: .label) ?? d.label
     }
 }
