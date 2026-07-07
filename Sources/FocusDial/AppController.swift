@@ -145,10 +145,19 @@ final class AppController {
 
     func resizePanel(to side: CGFloat) {
         guard let panel else { return }
-        var frame = panel.frame
-        let delta = side - frame.size.width
-        frame.size = CGSize(width: side, height: side)
-        frame.origin.y -= delta // keep top-left stable
+        let old = panel.frame
+        // Keep the dial's center fixed so it grows/shrinks in place regardless
+        // of which screen corner it's parked in.
+        let center = CGPoint(x: old.midX, y: old.midY)
+        var frame = NSRect(x: center.x - side / 2,
+                           y: center.y - side / 2,
+                           width: side, height: side)
+        // Clamp within the visible screen so a larger size can't spill under the
+        // menu bar or off an edge when the dial is parked in a corner.
+        if let vf = (panel.screen ?? NSScreen.main)?.visibleFrame {
+            frame.origin.x = min(max(frame.origin.x, vf.minX), vf.maxX - side)
+            frame.origin.y = min(max(frame.origin.y, vf.minY), vf.maxY - side)
+        }
         panel.setFrame(frame, display: true, animate: true)
         captureFrame()
         applyAll()
