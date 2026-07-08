@@ -4,8 +4,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BUILT="$ROOT/build/FocusDial.app"
-DEST="/Applications/FocusDial.app"
+BUILT="$ROOT/build/Focus Dial.app"
+DEST="/Applications/Focus Dial.app"
 
 "$ROOT/Scripts/build-app.sh"
 

@@ -10,15 +10,16 @@ elapses. Menu-bar utility, no Dock icon.
 
 Or just build the bundle without installing:
 
-    ./Scripts/build-app.sh      # produces build/FocusDial.app
+    ./Scripts/build-app.sh      # produces "build/Focus Dial.app"
 
 Requires Xcode command-line tools and macOS 14+.
 
 ## Use
 
 - **Set:** drag around the face (snaps to whole minutes); release to start.
-- **Move window:** ⌘-drag anywhere on the face.
-- **Pause/resume:** Space (click the face first to focus it). **Nudge:** Up/Down arrows (±1 min).
+  Clicks alone never change the timer — only a drag does.
+- **Move window:** hover the centre dot until it enlarges, then drag it.
+- **Pause/resume:** Space. **Nudge:** Up/Down arrows (±1 min).
 - **Silence alarm:** click the bell in the center — or just drag to set a new timer.
 - **Toggles** (always-on-top, float-over-fullscreen, beep + count, alarm
   sound, window size, launch-at-login): menu-bar icon or right-click the face.

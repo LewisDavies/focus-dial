@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/build/FocusDial.app"
+APP="$ROOT/build/Focus Dial.app"
 BIN_NAME="FocusDial"
 
 echo "==> Building release binary"

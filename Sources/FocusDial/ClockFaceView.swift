@@ -5,6 +5,7 @@ struct ClockFaceView: View {
     @ObservedObject var model: TimerViewModel
     @FocusState private var focused: Bool
     @State private var isMovingWindow = false
+    @State private var hubHovering = false
     @State private var flashOpacity: Double = 0
 
     private let wedgeColor = Color(red: 0.90, green: 0.16, blue: 0.16)
@@ -26,7 +27,7 @@ struct ClockFaceView: View {
                 wedgePath(in: rect, fraction: model.fraction).fill(wedgeColor)
                 ticks(center: center, radius: radius)
                 numerals(center: center, radius: radius, side: side)
-                Circle().fill(Color.black).frame(width: side * 0.06, height: side * 0.06).position(center)
+                hub(side: side, center: center)
                 Circle().stroke(Color.black.opacity(0.15), lineWidth: max(1, side * 0.01))
                     .frame(width: side, height: side).position(center)
 
@@ -48,25 +49,17 @@ struct ClockFaceView: View {
                 }
             }
             .contentShape(Circle())
+            // A small threshold means a bare click never changes the timer —
+            // only a deliberate drag does.
             .gesture(
-                DragGesture(minimumDistance: 0)
+                DragGesture(minimumDistance: 5)
                     .onChanged { value in
-                        if NSEvent.modifierFlags.contains(.command) {
-                            if !isMovingWindow { isMovingWindow = true; model.beginMove() }
-                            model.move()
-                            return
-                        }
                         model.beginDrag()
                         let f = ClockGeometry.fraction(from: center, to: value.location)
                         model.updateDrag(fraction: f)
                     }
                     .onEnded { _ in
-                        if isMovingWindow {
-                            isMovingWindow = false
-                            model.endMove()
-                        } else {
-                            model.commitDrag()
-                        }
+                        model.commitDrag()
                     }
             )
             .focusable()
@@ -101,6 +94,39 @@ struct ClockFaceView: View {
                 Button("Reset") { model.reset() }
             }
         }
+    }
+
+    /// Centre dot that grows into a drag handle on hover; dragging it moves the
+    /// window. The hit/hover area stays at the enlarged size so the target
+    /// doesn't flicker. While alerting, the bell (drawn above) takes over.
+    private func hub(side: CGFloat, center: CGPoint) -> some View {
+        let active = (hubHovering || isMovingWindow) && !model.isAlerting
+        let dot = side * (active ? 0.16 : 0.06)
+        return ZStack {
+            Circle().fill(Color.black).frame(width: dot, height: dot)
+            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
+                .font(.system(size: side * 0.07, weight: .semibold))
+                .foregroundStyle(.white)
+                .opacity(active ? 1 : 0)
+        }
+        .frame(width: side * 0.16, height: side * 0.16)
+        .contentShape(Circle())
+        .position(center)
+        .onHover { hubHovering = $0 }
+        .animation(.easeInOut(duration: 0.2), value: active)
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    if !isMovingWindow { isMovingWindow = true; model.beginMove() }
+                    model.move()
+                }
+                .onEnded { _ in
+                    isMovingWindow = false
+                    model.endMove()
+                }
+        )
+        .allowsHitTesting(!model.isAlerting)
+        .accessibilityLabel("Move window")
     }
 
     // Sector from 12 o'clock, sweeping counterclockwise by `fraction` of a turn.

@@ -22,7 +22,7 @@ final class TimerViewModel: ObservableObject {
     /// Called whenever settings mutate so the controller can persist + apply them.
     var onSettingsChanged: ((TimerSettings) -> Void)?
 
-    // Window-move hooks (⌘-drag), wired by the controller.
+    // Window-move hooks (centre-hub drag), wired by the controller.
     var onBeginMove: (() -> Void)?
     var onMove: (() -> Void)?
     var onEndMove: (() -> Void)?
@@ -119,7 +119,7 @@ final class TimerViewModel: ObservableObject {
         persistRunning()
     }
 
-    // MARK: Window move (⌘-drag)
+    // MARK: Window move (centre-hub drag)
 
     func beginMove() { onBeginMove?() }
     func move() { onMove?() }

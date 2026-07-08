@@ -81,7 +81,7 @@ final class AppController {
         model.onBeginEdit = { [weak self] in self?.panel?.makeKeyAndOrderFront(nil) }
         self.viewModel = model
 
-        let host = NSHostingView(rootView: TimerRootView(model: model))
+        let host = FirstMouseHostingView(rootView: TimerRootView(model: model))
         host.frame = NSRect(origin: .zero, size: rect.size)
         host.autoresizingMask = [.width, .height] // track window resizes
         panel.contentView = host
