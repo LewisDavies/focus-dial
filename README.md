@@ -4,6 +4,10 @@ A personal, always-on-top visual countdown timer inspired by the physical
 [Time Timer](https://www.timetimer.com/): a red disk that shrinks as time
 elapses. Menu-bar utility, no Dock icon.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Focus Dial showing a red disk part-elapsed, with a &quot;Focus time&quot; label" width="340">
+</p>
+
 ## Download
 
 Grab `Focus Dial.app` from the [latest release](../../releases/latest), unzip,
