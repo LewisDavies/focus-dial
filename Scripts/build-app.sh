@@ -5,9 +5,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT/build/Focus Dial.app"
 BIN_NAME="FocusDial"
 
-echo "==> Building release binary"
-swift build -c release --package-path "$ROOT"
-BIN_PATH="$(swift build -c release --package-path "$ROOT" --show-bin-path)/$BIN_NAME"
+echo "==> Building universal release binary (arm64 + x86_64)"
+ARCHS=(--arch arm64 --arch x86_64)
+swift build -c release --package-path "$ROOT" "${ARCHS[@]}"
+BIN_PATH="$(swift build -c release --package-path "$ROOT" "${ARCHS[@]}" --show-bin-path)/$BIN_NAME"
 
 echo "==> Assembling app bundle at $APP"
 rm -rf "$APP"
