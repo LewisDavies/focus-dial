@@ -7,7 +7,7 @@
     <key>CFBundleDisplayName</key>
     <string>Focus Dial</string>
     <key>CFBundleIdentifier</key>
-    <string>com.lewisdavies.focusdial</string>
+    <string>io.github.lewisdavies.focusdial</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>CFBundleShortVersionString</key>

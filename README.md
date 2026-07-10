@@ -4,6 +4,21 @@ A personal, always-on-top visual countdown timer inspired by the physical
 [Time Timer](https://www.timetimer.com/): a red disk that shrinks as time
 elapses. Menu-bar utility, no Dock icon.
 
+## Download
+
+Grab `Focus Dial.app` from the [latest release](../../releases/latest), unzip,
+and drag it to `/Applications`.
+
+The app is only ad-hoc signed (no paid Apple Developer ID), so Gatekeeper will
+quarantine it on first launch. To open it:
+
+- **Right-click the app → Open**, then confirm in the dialog, or
+- clear the quarantine flag from a terminal:
+
+      xattr -dr com.apple.quarantine "/Applications/Focus Dial.app"
+
+If you'd rather not run an unsigned binary, build it yourself (below).
+
 ## Build & install
 
     ./Scripts/install.sh        # build, copy to /Applications, remove the build copy
@@ -25,9 +40,15 @@ Requires Xcode command-line tools and macOS 14+.
   sound, window size, launch-at-login): menu-bar icon or right-click the face.
   The **Sound** submenu picks from the built-in macOS alert sounds and previews
   on selection.
+- **Label:** hover the dial to reveal a pen icon, then click to add a caption
+  below it (e.g. what you're timing). Click the label to edit; clear it to remove.
 - **Show/Hide:** ⌥⌘T (global) or the menu-bar item.
 
 ## Develop
 
     swift test        # runs the FocusDialCore unit tests
     swift run FocusDial # runs the app from source (login-item toggle needs the bundled .app)
+
+## License
+
+[MIT](LICENSE)
